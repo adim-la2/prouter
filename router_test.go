@@ -78,6 +78,20 @@ func TestDispatchUsesFallback(t *testing.T) {
 	}
 }
 
+func TestDispatchWithoutHandlers(t *testing.T) {
+	router := NewRouter([]Rule{{Prefix: "code", Handler: "echo"}})
+	reply, decision := router.Dispatch("code sample")
+	if reply != "" {
+		t.Fatalf("expected empty reply, got %q", reply)
+	}
+	if !decision.Matched || decision.Handler != "echo" {
+		t.Fatalf("got decision %+v", decision)
+	}
+	if got := len(router.Decisions()); got != 1 {
+		t.Fatalf("got %d decisions", got)
+	}
+}
+
 func TestDecisionsIsCopy(t *testing.T) {
 	router := NewRouter([]Rule{{Prefix: "chat", Handler: "upper"}})
 	router.Route("chat one")
